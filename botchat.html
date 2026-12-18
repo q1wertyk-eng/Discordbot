@@ -51,7 +51,7 @@ blockquote{margin:0;padding-left:8px;border-left:4px solid var(--mu)}a{color:#00
 #lb{position:fixed;inset:0;background:#000e;z-index:15;display:flex;align-items:center;justify-content:center}#lb img{max-width:100%;max-height:100%}
 </style></head><body>
 <div id="login"><h2>🤖 BotChat</h2>
-<label>Токен бота</label><input id="tk" type="password" autocomplete="off" placeholder="MTIz...">
+<label>Токен бота</label><input id="tk" type="text" name="bot-token-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="MTIz...">
 <label>ID канала</label><input id="ci0" inputmode="numeric" placeholder="123456789012345678">
 <button id="go">Войти</button><div id="le"></div>
 <p><small>1) Developer Portal → Bot → включи <b>Message Content Intent</b>.<br>2) Права бота: View Channel, Read Message History, Send Messages, Add Reactions, Attach Files.<br>3) ID канала: Настройки Discord → Расширенные → Режим разработчика, затем долгий тап по каналу → Копировать ID.<br>Токен хранится только в этом браузере.</small></p></div>
@@ -154,8 +154,11 @@ async function open(id,first){const c=await api('/channels/'+id);S.channel=id;sa
    r.forEach(x=>roles[x.id]=x);gemo=e;gch=n;n.forEach(x=>cname[x.id]=x.name);$('#cs').textContent=g.name||''}}
  $('#cn').textContent=c.name?'# '+c.name:'Личные сообщения';render();await load()}
 async function boot(){me=await api('/users/@me');await open(S.channel,1);$('#login').hidden=1;$('#app').hidden=0;theme();gw()}
-$('#go').onclick=async()=>{S.token=$('#tk').value.trim().replace(/^Bot /,'');S.channel=$('#ci0').value.trim();$('#le').textContent='';
- try{await boot();save()}catch(e){$('#le').textContent='Ошибка: '+e.message+' (проверь токен, ID канала и права бота)'}};
+$('#go').onclick=async()=>{S.token=$('#tk').value.replace(/\s|["'“”]/g,'').replace(/^Bot/i,'');S.channel=$('#ci0').value.replace(/\D/g,'');$('#le').textContent='';
+ const t=S.token,n=t.split('.').length-1;
+ if(t.length<50||n!=2){$('#le').textContent=`Это не токен бота: длина ${t.length}, точек ${n}. Нужен длинный токен вида xxx.yyy.zzz (Developer Portal → Bot → Reset Token → Copy).`;return}
+ $('#le').textContent='Проверяю…';
+ try{await boot();save()}catch(e){$('#le').textContent=`Ошибка: ${e.message}. Токен: ${t.length} симв., начало «${t.slice(0,6)}», конец «${t.slice(-4)}». Канал: ${S.channel}`}};
 if(S.token&&S.channel)boot().catch(e=>{$('#le').textContent='Ошибка: '+e.message});
 function theme(){document.body.className=S.theme;const s=document.documentElement.style;s.setProperty('--ac',S.ac);s.setProperty('--fs',S.fs+'px');s.setProperty('--r',S.r+'%');$('#list').style.backgroundImage=S.bg?`url("${S.bg}")`:''}
 /* ---------- листовые меню ---------- */
